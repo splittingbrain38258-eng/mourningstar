@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mourningstar. — Borderline.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void:    #080809;
+    --deep:    #0D0D10;
+    --surface: #131318;
+    --lifted:  #1A1A22;
+    --border:  rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.11);
+    --text:    #D8D4CC;
+    --muted:   #6B6760;
+    --faint:   #3A3835;
+    --ash:     #9C9288;
+    --gold:    #B8965A;
+    --gold2:   #8A6E3E;
+    --blood:   #7A2E2E;
+    --serif:   'Cormorant Garamond', Georgia, serif;
+    --mono:    'Courier Prime', monospace;
+    --sans:    'Jost', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--void); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.7; overflow-x: hidden; cursor: none; }
+
+  /* Grain */
+  body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"); pointer-events:none; z-index:9998; }
+
+  /* Cursor */
+  .cursor { position:fixed; width:7px; height:7px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:transform .15s; }
+  .cursor-ring { position:fixed; width:30px; height:30px; border:1px solid rgba(184,150,90,.4); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:width .2s,height .2s,opacity .2s; }
+
+  /* Nav */
+  nav { position:fixed; top:0; left:0; right:0; z-index:1000; display:flex; justify-content:space-between; align-items:center; padding:1.4rem 3.5rem; background:rgba(8,8,9,.92); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+  .nav-logo { font-family:var(--serif); font-size:1.15rem; font-style:italic; font-weight:600; color:var(--gold); text-decoration:none; }
+  .nav-links { display:flex; gap:2.2rem; list-style:none; }
+  .nav-links a { font-family:var(--mono); font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .25s; position:relative; }
+  .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transition:transform .3s; }
+  .nav-links a:hover { color:var(--gold); }
+  .nav-links a:hover::after { transform:scaleX(1); }
+
+  /* ── HERO: split landing ── */
+  #hero { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; position:relative; overflow:hidden; }
+
+  .hero-half { display:flex; flex-direction:column; justify-content:center; padding:9rem 4rem 5rem; position:relative; overflow:hidden; }
+  .hero-half.writer { background:var(--void); border-right:1px solid var(--border); }
+  .hero-half.musician { background:var(--deep); }
+
+  .hero-half::before { content:''; position:absolute; inset:0; pointer-events:none; }
+  .hero-half.writer::before { background:radial-gradient(ellipse 80% 60% at 30% 60%, rgba(184,150,90,.05) 0%, transparent 70%); }
+  .hero-half.musician::before { background:radial-gradient(ellipse 80% 60% at 70% 40%, rgba(122,46,46,.08) 0%, transparent 70%); }
+
+  .half-tag { font-family:var(--mono); font-size:.6rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold2); margin-bottom:1.5rem; display:flex; align-items:center; gap:.75rem; opacity:0; animation:fadeUp 1s .2s forwards; }
+  .half-tag::before { content:''; width:28px; height:1px; background:var(--gold2); }
+
+  .half-title { font-family:var(--serif); font-size:clamp(2.8rem,4.5vw,5rem); font-weight:300; line-height:1.05; margin-bottom:1rem; opacity:0; animation:fadeUp 1s .35s forwards; }
+  .half-title em { font-style:italic; color:var(--gold); display:block; }
+
+  .half-sub { font-family:var(--serif); font-style:italic; font-size:.95rem; color:var(--muted); line-height:1.8; max-width:360px; margin-bottom:2rem; opacity:0; animation:fadeUp 1s .5s forwards; }
+
+  .half-cta { display:inline-block; padding:.65rem 1.5rem; font-family:var(--mono); font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; text-decoration:none; transition:all .25s; cursor:none; opacity:0; animation:fadeUp 1s .65s forwards; }
+  .half-cta.gold { background:var(--gold); color:var(--void); font-weight:700; }
+  .half-cta.gold:hover { background:#c9a96e; }
+  .half-cta.ghost { border:1px solid var(--border2); color:var(--ash); }
+  .half-cta.ghost:hover { border-color:var(--gold); color:var(--gold); }
+
+  .hero-divider { position:absolute; left:50%; top:10%; bottom:10%; width:1px; background:linear-gradient(to bottom, transparent, var(--border2) 30%, var(--border2) 70%, transparent); z-index:10; }
+
+  /* Floating excerpt on writer side */
+  .hero-excerpt { margin-top:2rem; font-family:var(--serif); font-style:italic; font-size:.9rem; color:var(--faint); line-height:1.9; border-left:1px solid var(--gold2); padding-left:1.25rem; opacity:0; animation:fadeUp 1s .8s forwards; max-width:340px; }
+
+  /* Floating track info on musician side */
+  .hero-track { margin-top:2rem; background:var(--surface); border:1px solid var(--border); padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; opacity:0; animation:fadeUp 1s .8s forwards; max-width:340px; }
+  .track-icon { width:36px; height:36px; background:var(--blood); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.9rem; }
+  .track-name { font-family:var(--mono); font-size:.65rem; letter-spacing:.1em; color:var(--gold); text-transform:uppercase; }
+  .track-sub { font-family:var(--mono); font-size:.58rem; color:var(--muted); margin-top:.2rem; }
+
+  /* ── Shared section ── */
+  .sec { padding:6rem 0; }
+  .sec-inner { max-width:1080px; margin:0 auto; padding:0 3.5rem; }
+  .sec-tag { font-family:var(--mono); font-size:.6rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold2); margin-bottom:.85rem; display:flex; align-items:center; gap:.6rem; }
+  .sec-tag::before { content:'//'; color:var(--faint); }
+  .sec-title { font-family:var(--serif); font-size:clamp(2rem,3.5vw,3.2rem); font-weight:300; line-height:1.1; }
+  .sec-title em { font-style:italic; color:var(--gold); }
+  .sec-rule { width:36px; height:1px; background:var(--gold2); margin-top:1.25rem; opacity:.5; }
+  .sec-header { margin-bottom:3.5rem; }
+
+  /* ── About: two columns ── */
+  #about { background:var(--deep); }
+  .about-cols { display:grid; grid-template-columns:1fr 1fr; gap:4rem; }
+  .about-col-head { font-family:var(--mono); font-size:.58rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold2); margin-bottom:1.25rem; padding-bottom:.75rem; border-bottom:1px solid var(--border); }
+  .about-col p { color:var(--ash); font-size:.95rem; line-height:1.9; margin-bottom:1.25rem; }
+  .about-col p strong { color:var(--text); font-weight:400; }
+  .about-col blockquote { font-family:var(--serif); font-style:italic; font-size:1.05rem; color:var(--gold); border-left:1px solid var(--gold2); padding-left:1.25rem; margin:1.5rem 0; line-height:1.7; }
+  .identity-list { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .id-item { background:var(--surface); padding:1.1rem 1.4rem; display:flex; align-items:center; gap:1rem; transition:background .2s; }
+  .id-item:hover { background:var(--lifted); }
+  .id-num { font-family:var(--mono); font-size:.6rem; color:var(--gold2); width:20px; flex-shrink:0; }
+  .id-text { font-family:var(--serif); font-size:.95rem; color:var(--ash); }
+  .id-text strong { color:var(--text); font-weight:600; }
+
+  /* ── Writing tabs ── */
+  #writing { background:var(--void); }
+  .tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:2.5rem; }
+  .tab { font-family:var(--mono); font-size:.63rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); padding:.7rem 1.4rem; cursor:none; border:none; border-bottom:1px solid transparent; margin-bottom:-1px; transition:all .2s; background:none; }
+  .tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .tab:hover { color:var(--ash); }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+
+  .poems-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); }
+  .poem-tile { background:var(--deep); padding:1.75rem; text-decoration:none; display:block; transition:background .25s; position:relative; overflow:hidden; }
+  .poem-tile::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:linear-gradient(90deg,var(--gold2),transparent); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+  .poem-tile:hover { background:var(--surface); }
+  .poem-tile:hover::after { transform:scaleX(1); }
+  .pt-tag { font-family:var(--mono); font-size:.55rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gold2); margin-bottom:.6rem; }
+  .pt-title { font-family:var(--serif); font-size:1.1rem; font-weight:300; color:var(--text); margin-bottom:.75rem; line-height:1.3; }
+  .pt-line { font-family:var(--serif); font-style:italic; font-size:.85rem; color:var(--muted); line-height:1.75; margin-bottom:1.1rem; }
+  .pt-link { font-family:var(--mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); display:flex; align-items:center; gap:.4rem; transition:color .2s,gap .2s; }
+  .poem-tile:hover .pt-link { color:var(--gold); gap:.7rem; }
+
+  .articles-list { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .art-row { background:var(--deep); padding:1.6rem 2rem; display:grid; grid-template-columns:28px 1fr auto; gap:1.5rem; align-items:center; text-decoration:none; transition:background .2s; }
+  .art-row:hover { background:var(--surface); }
+  .art-num { font-family:var(--mono); font-size:.6rem; color:var(--faint); }
+  .art-niche { font-family:var(--mono); font-size:.55rem; letter-spacing:.15em; text-transform:uppercase; color:var(--gold2); margin-bottom:.25rem; }
+  .art-title { font-family:var(--serif); font-size:1rem; color:var(--text); }
+  .art-arrow { color:var(--faint); transition:color .2s,transform .2s; }
+  .art-row:hover .art-arrow { color:var(--gold); transform:translateX(4px); }
+
+  /* ── Music ── */
+  #music { background:var(--deep); }
+  .music-intro { font-family:var(--serif); font-style:italic; font-size:1rem; color:var(--ash); line-height:1.9; max-width:600px; margin-bottom:3rem; }
+  .songs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:2rem; }
+  .song-tile { background:var(--surface); padding:2rem; transition:background .2s; position:relative; }
+  .song-tile:hover { background:var(--lifted); }
+  .song-status { font-family:var(--mono); font-size:.55rem; letter-spacing:.18em; text-transform:uppercase; margin-bottom:.75rem; }
+  .song-status.released { color:#5A9E6F; }
+  .song-status.demo { color:var(--gold2); }
+  .song-status.writing { color:var(--muted); }
+  .song-title { font-family:var(--serif); font-size:1.2rem; font-weight:300; color:var(--text); margin-bottom:.5rem; }
+  .song-ref { font-family:var(--mono); font-size:.6rem; color:var(--muted); margin-bottom:.85rem; }
+  .song-line { font-family:var(--serif); font-style:italic; font-size:.85rem; color:var(--muted); line-height:1.7; margin-bottom:1.25rem; border-left:1px solid var(--faint); padding-left:.85rem; }
+  .song-vibe { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .vibe-pill { font-family:var(--mono); font-size:.55rem; letter-spacing:.08em; padding:.2rem .6rem; border:1px solid var(--border2); color:var(--faint); }
+
+  .influences { background:var(--surface); border:1px solid var(--border); padding:2rem; margin-top:1.5rem; }
+  .inf-head { font-family:var(--mono); font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gold2); margin-bottom:1.25rem; }
+  .inf-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); }
+  .inf-item { background:var(--deep); padding:1rem 1.25rem; }
+  .inf-name { font-family:var(--serif); font-size:.95rem; color:var(--text); }
+  .inf-note { font-family:var(--mono); font-size:.58rem; color:var(--muted); margin-top:.2rem; }
+
+  /* ── Services ── */
+  #services { background:var(--void); }
+  .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin-bottom:1.5rem; }
+  .svc { background:var(--deep); padding:2rem; transition:background .2s; }
+  .svc:hover { background:var(--surface); }
+  .svc-glyph { font-family:var(--serif); font-size:1.6rem; color:var(--gold2); margin-bottom:1rem; opacity:.7; }
+  .svc-name { font-family:var(--serif); font-size:1.1rem; font-weight:600; color:var(--text); margin-bottom:.5rem; }
+  .svc-desc { font-size:.855rem; color:var(--muted); line-height:1.8; margin-bottom:1.25rem; }
+  .svc-rate { font-family:var(--mono); font-size:.62rem; letter-spacing:.06em; color:var(--gold); padding-top:1.1rem; border-top:1px solid var(--border); }
+  .rates-note { font-family:var(--serif); font-style:italic; font-size:.92rem; color:var(--muted); padding:1.2rem 1.6rem; border-left:1px solid var(--gold2); background:var(--surface); line-height:1.75; }
+
+  /* ── Blog ── */
+  #blog { background:var(--deep); }
+  .blog-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); }
+  .blog-tile { background:var(--surface); padding:1.75rem; text-decoration:none; display:block; transition:background .2s; }
+  .blog-tile:hover { background:var(--lifted); }
+  .bt-tag { font-family:var(--mono); font-size:.55rem; letter-spacing:.15em; text-transform:uppercase; color:var(--gold2); margin-bottom:.6rem; }
+  .bt-title { font-family:var(--serif); font-size:1.05rem; color:var(--text); line-height:1.35; margin-bottom:.65rem; }
+  .bt-desc { font-size:.84rem; color:var(--muted); line-height:1.7; margin-bottom:1rem; }
+  .bt-soon { font-family:var(--mono); font-size:.58rem; letter-spacing:.1em; color:var(--faint); }
+  .substack-cta { text-align:center; margin-top:1.5rem; }
+
+  /* ── Contact ── */
+  #contact { background:var(--void); }
+  .contact-grid { display:grid; grid-template-columns:1fr 1.3fr; gap:5rem; align-items:start; }
+  .contact-intro { font-family:var(--serif); font-style:italic; font-size:.95rem; color:var(--ash); line-height:1.9; margin-bottom:2rem; }
+  .c-line { display:flex; align-items:flex-start; gap:.8rem; margin-bottom:1rem; font-family:var(--mono); font-size:.73rem; color:var(--muted); }
+  .c-line a { color:var(--gold); text-decoration:none; }
+  .c-line a:hover { text-decoration:underline; }
+  .c-dot { color:var(--gold2); flex-shrink:0; }
+  form { display:flex; flex-direction:column; gap:.85rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+  input,textarea,select { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:var(--sans); font-size:.88rem; font-weight:300; padding:.85rem 1rem; outline:none; border-radius:0; transition:border-color .25s; resize:vertical; appearance:none; }
+  input::placeholder,textarea::placeholder { color:var(--faint); }
+  input:focus,textarea:focus,select:focus { border-color:var(--gold2); }
+  textarea { min-height:130px; }
+  .form-btn { align-self:flex-start; margin-top:.4rem; }
+  #fsuccess { font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; color:var(--gold); display:none; margin-top:.4rem; }
+
+  /* Footer */
+  footer { border-top:1px solid var(--border); padding:1.75rem 3.5rem; display:flex; justify-content:space-between; align-items:center; }
+  .f-left { font-family:var(--serif); font-style:italic; font-size:.95rem; color:var(--gold2); }
+  .f-right { font-family:var(--mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+
+  /* Reveal */
+  .reveal { opacity:0; transform:translateY(18px); transition:opacity .75s ease,transform .75s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  @media(max-width:768px){
+    body{cursor:auto}
+    .cursor,.cursor-ring{display:none}
+    nav{padding:1rem 1.5rem}
+    .nav-links{display:none}
+    #hero{grid-template-columns:1fr}
+    .hero-half{padding:6rem 1.5rem 3rem}
+    .hero-half.writer{border-right:none;border-bottom:1px solid var(--border)}
+    .hero-divider{display:none}
+    .sec-inner{padding:0 1.5rem}
+    .sec{padding:4rem 0}
+    .about-cols,.contact-grid{grid-template-columns:1fr;gap:3rem}
+    .poems-grid,.songs-grid,.services-grid,.blog-grid{grid-template-columns:1fr}
+    .inf-grid{grid-template-columns:1fr 1fr}
+    .form-row{grid-template-columns:1fr}
+    footer{flex-direction:column;gap:.6rem;text-align:center;padding:1.25rem 1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="#hero" class="nav-logo">Mourningstar.</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#writing">Writing</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-divider"></div>
+
+  <div class="hero-half writer">
+    <div class="half-tag">The Writer</div>
+    <h1 class="half-title">Words from<br><em>the borderline.</em></h1>
+    <p class="half-sub">Poetry, essays, and content that goes all the way down and comes back up with something worth saying.</p>
+    <a href="#writing" class="half-cta gold">Read the Work</a>
+    <div class="hero-excerpt" id="rotPoem">I've prayed enough songs
+to believe there are no gods.
+
+So nah noosey not tonight —
+we have a life to live ablazing.</div>
+  </div>
+
+  <div class="hero-half musician">
+    <div class="half-tag">The Musician</div>
+    <h1 class="half-title">Songs from<br><em>the wreckage.</em></h1>
+    <p class="half-sub">Lyrics and produced tracks built from the same place the poems come from — the inside of things most people only describe from outside.</p>
+    <a href="#music" class="half-cta ghost">Hear the Songs</a>
+    <div class="hero-track">
+      <div class="track-icon">♪</div>
+      <div>
+        <div class="track-name">Battleborn</div>
+        <div class="track-sub">Latest track · Piano / Crescendo · Produced on Suno</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">About</div>
+      <h2 class="sec-title">The last star<br>before <em>dawn.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="about-cols">
+      <div class="about-col reveal">
+        <div class="about-col-head">The Writer</div>
+        <p>I write under the name <strong>Mourningstar.</strong> — the last star visible before sunrise. The one that exists on the threshold between dark and light. That's where most of my writing lives.</p>
+        <blockquote>"I've prayed enough songs to believe there are no gods."</blockquote>
+        <p>By day I'm <strong>Ahmed Junayeed Musharraf</strong>, a freelance content writer based in Dhaka, Bangladesh, with <strong>6+ years</strong> and <strong>200+ published pieces</strong> across lifestyle, wellness, health, and business for international clients across Africa, Australia, and North America.</p>
+        <p>Trained in <strong>scriptwriting and film making</strong> at BRAC University. That sense of scene and character comes into everything I write.</p>
+      </div>
+      <div class="about-col reveal">
+        <div class="about-col-head">The Musician</div>
+        <p>The songs come from the same place the poems do. I write lyrics the way I write poetry — from the inside of things, without looking away.</p>
+        <blockquote>"My scars are trophies.
+They're proof of me.
+I AM BATTLEBORN."</blockquote>
+        <p>Influenced by <strong>Five Finger Death Punch, Citizen Soldier, Shinedown, Slipknot, and Metallica</strong> — that movement from raw vulnerability into defiant explosion. Currently producing demos through Suno. Building toward recording original vocals.</p>
+        <p>The voice is coming. It already came out once, singing <em>Alive</em> without thinking about it. That's where it starts.</p>
+      </div>
+    </div>
+    <div class="identity-list reveal" style="margin-top:2.5rem">
+      <div class="id-item"><span class="id-num">01</span><span class="id-text"><strong>Poet</strong> — raw, fractured, precise. Borderline. on Substack.</span></div>
+      <div class="id-item"><span class="id-num">02</span><span class="id-text"><strong>Lyricist & songwriter</strong> — Battleborn, Come On Up, Enough, and more.</span></div>
+      <div class="id-item"><span class="id-num">03</span><span class="id-text"><strong>Essayist</strong> — political, spiritual, unflinching. Land of Confusion.</span></div>
+      <div class="id-item"><span class="id-num">04</span><span class="id-text"><strong>Content writer</strong> — SEO, lifestyle, wellness, psychology. 200+ pieces.</span></div>
+      <div class="id-item"><span class="id-num">05</span><span class="id-text"><strong>Scriptwriter</strong> — narrative structure, scene, character. BRAC University trained.</span></div>
+      <div class="id-item"><span class="id-num">06</span><span class="id-text"><strong>Dhaka → everywhere</strong> — remote, global, always on time.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WRITING -->
+<section id="writing" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Writing</div>
+      <h2 class="sec-title">The work,<br><em>all of it.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="tabs reveal">
+      <button class="tab active" onclick="switchTab(event,'creative')">Creative Writing</button>
+      <button class="tab" onclick="switchTab(event,'articles')">Published Articles</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-creative">
+      <div class="poems-grid">
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/digging-up" target="_blank">
+          <div class="pt-tag">Poetry · Survival</div>
+          <div class="pt-title">Digging Up</div>
+          <div class="pt-line">"So nah noosey not tonight —
+we have a life to live ablazing."</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/blackbird" target="_blank">
+          <div class="pt-tag">Poetry · Transformation</div>
+          <div class="pt-title">Blackbird</div>
+          <div class="pt-line">"I let my wounds cut too deep —
+now only in my wings I believe."</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/hanging-from-the-wall" target="_blank">
+          <div class="pt-tag">Poetry · Identity</div>
+          <div class="pt-title">Hanging from the Wall</div>
+          <div class="pt-line">"HOW DO I BREAK OUT
+FROM THIS OTHER SIDE?"</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/hero-of-war" target="_blank">
+          <div class="pt-tag">Poetry · War & Self</div>
+          <div class="pt-title">Aut Se, Aut Mors.</div>
+          <div class="pt-line">"Let roses cradle my bones when I go cold —
+for all my life, my soul has ever only known the warmth of filth."</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/1111-wish" target="_blank">
+          <div class="pt-tag">Poetry · Love</div>
+          <div class="pt-title">11:11 WISH.</div>
+          <div class="pt-line">"At 11:11, the universe listens
+to this taped-up heart of mine."</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+        <a class="poem-tile" href="https://abominableborderline.substack.com/p/land-of-confusion" target="_blank">
+          <div class="pt-tag">Essay · Religion & Violence</div>
+          <div class="pt-title">Land of Confusion</div>
+          <div class="pt-line">"You preach about heaven, yet you turn your own sacred ground into a land of confusion."</div>
+          <div class="pt-link">Read on Borderline. →</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-articles">
+      <div class="articles-list">
+        <a class="art-row" href="https://afrogistmedia.com/6-profound-lessons-from-2020-what-the-first-three-quarters-of-2020-has-taught-us" target="_blank"><span class="art-num">01</span><div><div class="art-niche">Lifestyle</div><div class="art-title">7 Profound Lessons From 2020</div></div><span class="art-arrow">→</span></a>
+        <a class="art-row" href="https://afrogistmedia.com/these-are-the-fastest-growing-cities-in-the-world-they-are-all-in-africa" target="_blank"><span class="art-num">02</span><div><div class="art-niche">World Affairs</div><div class="art-title">Fastest Growing Cities in the World</div></div><span class="art-arrow">→</span></a>
+        <a class="art-row" href="https://afrogistmedia.com/how-to-grow-long-natural-hair-7-reasons-why-your-hair-isnt-growing-and-how-to-fix-it" target="_blank"><span class="art-num">03</span><div><div class="art-niche">Health & Wellness</div><div class="art-title">7 Reasons Why Your Hair Isn't Growing</div></div><span class="art-arrow">→</span></a>
+        <a class="art-row" href="https://www.headlights-and-taillights.com/remove-tail-light-tint/" target="_blank"><span class="art-num">04</span><div><div class="art-niche">How-to / DIY</div><div class="art-title">How to Remove Tail Light Tint</div></div><span class="art-arrow">→</span></a>
+        <a class="art-row" href="https://caryncroofing.com/" target="_blank"><span class="art-num">05</span><div><div class="art-niche">Local SEO</div><div class="art-title">Roofing Cary NC</div></div><span class="art-arrow">→</span></a>
+        <a class="art-row" href="https://restaurantratings.com.au/blog/f/importance-of-google-reviews-for-your-restaurant" target="_blank"><span class="art-num">06</span><div><div class="art-niche">Business / Marketing</div><div class="art-title">Importance of Google Reviews for Your Restaurant</div></div><span class="art-arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section id="music" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Music</div>
+      <h2 class="sec-title">Songs from<br><em>the wreckage.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <p class="music-intro reveal">Lyrics written from the same place the poems come from. Currently producing demos through Suno — piano, crescendo, and conviction. Building toward recording original vocals. The voice is coming.</p>
+
+    <div class="songs-grid reveal">
+      <div class="song-tile">
+        <div class="song-status demo">◉ Demo produced</div>
+        <div class="song-title">Battleborn</div>
+        <div class="song-ref">Homage to FFDP · Piano / upward crescendo</div>
+        <div class="song-line">"My scars are trophies —
+they're proof of me.
+I AM BATTLEBORN."</div>
+        <div class="song-vibe"><span class="vibe-pill">Piano</span><span class="vibe-pill">Crescendo</span><span class="vibe-pill">Defiance</span><span class="vibe-pill">Survival</span></div>
+      </div>
+      <div class="song-tile">
+        <div class="song-status writing">◌ Lyrics complete</div>
+        <div class="song-title">Come On Up</div>
+        <div class="song-ref">Written for someone in the dark</div>
+        <div class="song-line">"Hold on, don't take too long —
+1 to 10 is all you need.
+With breath you'll find release."</div>
+        <div class="song-vibe"><span class="vibe-pill">Reach</span><span class="vibe-pill">Grounding</span><span class="vibe-pill">Empathy</span></div>
+      </div>
+      <div class="song-tile">
+        <div class="song-status writing">◌ Lyrics complete</div>
+        <div class="song-title">Enough</div>
+        <div class="song-ref">Homage to Snuff · Corey Taylor</div>
+        <div class="song-line">"Burned to be burdened in sins —
+no longer will I in this white grave lay still."</div>
+        <div class="song-vibe"><span class="vibe-pill">Heavy</span><span class="vibe-pill">Release</span><span class="vibe-pill">Refusal</span></div>
+      </div>
+      <div class="song-tile">
+        <div class="song-status writing">◌ Lyrics complete</div>
+        <div class="song-title">Battlescars (Untitled Mother Song)</div>
+        <div class="song-ref">The deepest wound</div>
+        <div class="song-line">"You hung your Jekyll —
+I wrung out my Hyde."</div>
+        <div class="song-vibe"><span class="vibe-pill">Raw</span><span class="vibe-pill">Maternal wound</span><span class="vibe-pill">Identity</span></div>
+      </div>
+      <div class="song-tile">
+        <div class="song-status writing">◌ Lyrics complete</div>
+        <div class="song-title">The Prayer (No Gods)</div>
+        <div class="song-ref">A prayer from someone who stopped believing</div>
+        <div class="song-line">"Still a horned clown —
+but with the universe vast,
+these words I dare cast
+in lieu of hope unbound."</div>
+        <div class="song-vibe"><span class="vibe-pill">Stripped</span><span class="vibe-pill">Spiritual</span><span class="vibe-pill">Exhaustion</span></div>
+      </div>
+      <div class="song-tile">
+        <div class="song-status writing">◌ In progress</div>
+        <div class="song-title">Scars Like Tattoos</div>
+        <div class="song-ref">Inspired by Citizen Soldier · Alive</div>
+        <div class="song-line">"I wear them like tattoos —
+I dare you to walk a mile in my shoes."</div>
+        <div class="song-vibe"><span class="vibe-pill">Confrontational</span><span class="vibe-pill">Proud</span><span class="vibe-pill">Survivor</span></div>
+      </div>
+    </div>
+
+    <div class="influences reveal">
+      <div class="inf-head">Influences</div>
+      <div class="inf-grid">
+        <div class="inf-item"><div class="inf-name">Five Finger Death Punch</div><div class="inf-note">Rage, vulnerability, brotherhood</div></div>
+        <div class="inf-item"><div class="inf-name">Citizen Soldier</div><div class="inf-note">Mental health, survival, ache</div></div>
+        <div class="inf-item"><div class="inf-name">Shinedown</div><div class="inf-note">Ballad-to-explosion arc</div></div>
+        <div class="inf-item"><div class="inf-name">Slipknot / Corey Taylor</div><div class="inf-note">Controlled chaos, conviction</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Services & Rates</div>
+      <h2 class="sec-title">What I can<br><em>do for you.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="services-grid reveal">
+      <div class="svc"><div class="svc-glyph">✦</div><div class="svc-name">Blog & Article Writing</div><div class="svc-desc">Long-form, research-backed content for lifestyle, wellness, psychology, and health. SEO-optimised and audience-first.</div><div class="svc-rate">From $25 per article</div></div>
+      <div class="svc"><div class="svc-glyph">◈</div><div class="svc-name">Web & Service Copy</div><div class="svc-desc">Landing pages, service pages, and web copy written to convert and rank. US and UK English.</div><div class="svc-rate">From $30 per page</div></div>
+      <div class="svc"><div class="svc-glyph">◇</div><div class="svc-name">Article Rewriting</div><div class="svc-desc">Outdated content refreshed with new angles, updated information, and stronger SEO structure.</div><div class="svc-rate">From $15 per article</div></div>
+      <div class="svc"><div class="svc-glyph">⌘</div><div class="svc-name">Creative Writing</div><div class="svc-desc">Essays, personal narratives, and creative non-fiction written with voice, psychology, and emotional depth.</div><div class="svc-rate">Custom quote</div></div>
+      <div class="svc"><div class="svc-glyph">◉</div><div class="svc-name">Scriptwriting</div><div class="svc-desc">Scripts for YouTube, short films, and branded content. Trained in scriptwriting at BRAC University.</div><div class="svc-rate">Custom quote</div></div>
+      <div class="svc"><div class="svc-glyph">△</div><div class="svc-name">Monthly Packages</div><div class="svc-desc">Ongoing content for blogs and businesses. Topic research, writing, and SEO review. Discounted for regulars.</div><div class="svc-rate">From $120/mo</div></div>
+    </div>
+    <div class="rates-note reveal">All rates are starting points and open to discussion — especially for long-term work, independent creators, and non-profits.</div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Blog</div>
+      <h2 class="sec-title">Thoughts,<br><em>unbound.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="blog-grid reveal">
+      <a class="blog-tile" href="https://abominableborderline.substack.com" target="_blank">
+        <div class="bt-tag">Psychology · Craft</div>
+        <div class="bt-title">Why We Tell Stories: The Psychology Behind Narrative</div>
+        <div class="bt-desc">On the human need to make meaning out of chaos — and why the stories we tell ourselves are the most dangerous ones.</div>
+        <div class="bt-soon">Coming soon →</div>
+      </a>
+      <a class="blog-tile" href="https://abominableborderline.substack.com" target="_blank">
+        <div class="bt-tag">Music · Process</div>
+        <div class="bt-title">Writing Songs When You Can't Sing: A Songwriter's Confession</div>
+        <div class="bt-desc">What happens when the music is already inside you but the instrument hasn't caught up yet.</div>
+        <div class="bt-soon">Coming soon →</div>
+      </a>
+      <a class="blog-tile" href="https://abominableborderline.substack.com" target="_blank">
+        <div class="bt-tag">Wellness · Survival</div>
+        <div class="bt-title">The Quiet Case for Journaling Every Single Day</div>
+        <div class="bt-desc">Not as productivity. As a way of staying honest with yourself when everything else pulls you toward performance.</div>
+        <div class="bt-soon">Coming soon →</div>
+      </a>
+    </div>
+    <div class="substack-cta reveal" style="margin-top:1.5rem">
+      <a href="https://abominableborderline.substack.com" target="_blank" class="half-cta ghost" style="opacity:1;animation:none">Read Borderline. on Substack →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="sec">
+  <div class="sec-inner">
+    <div class="sec-header reveal">
+      <div class="sec-tag">Contact</div>
+      <h2 class="sec-title">Let's make<br><em>something.</em></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="contact-intro">Whether you need content that ranks, a script that lands, lyrics that mean something, or a creative partner who writes from the inside of things — get in touch.</p>
+        <div class="c-line"><span class="c-dot">✦</span><a href="mailto:ajmusharraf18@gmail.com">ajmusharraf18@gmail.com</a></div>
+        <div class="c-line"><span class="c-dot">✦</span><a href="tel:+8801534976369">+880 1534976369</a></div>
+        <div class="c-line"><span class="c-dot">✦</span><span>Mirpur, Dhaka-1216, Bangladesh</span></div>
+        <div class="c-line"><span class="c-dot">✦</span><span>Available for remote work, globally</span></div>
+        <div class="c-line"><span class="c-dot">✦</span><a href="https://abominableborderline.substack.com" target="_blank">Borderline. on Substack</a></div>
+      </div>
+      <form class="reveal" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <input type="text" placeholder="Your name" required>
+          <input type="email" placeholder="Your email" required>
+        </div>
+        <select>
+          <option value="" disabled selected>Type of work</option>
+          <option>Blog / Article Writing</option>
+          <option>Web Copy</option>
+          <option>Creative Writing</option>
+          <option>Scriptwriting</option>
+          <option>Lyric Writing / Collaboration</option>
+          <option>Monthly Package</option>
+          <option>Something else</option>
+        </select>
+        <textarea placeholder="Tell me about the project." required></textarea>
+        <button type="submit" class="half-cta gold form-btn" style="opacity:1;animation:none;border:none;cursor:none">Send Message</button>
+        <div id="fsuccess">Message received. I'll be in touch within 24 hours.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-left">Mourningstar. — Borderline.</div>
+  <div class="f-right">© 2026 · Ahmed Junayeed Musharraf · Dhaka</div>
+</footer>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  (function anim(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+  document.querySelectorAll('a,button,.tab').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.width='48px';ring.style.height='48px';ring.style.opacity='.4';});
+    el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='30px';ring.style.height='30px';ring.style.opacity='1';});
+  });
+
+  // Reveal
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*90);obs.unobserve(e.target);}});
+  },{threshold:.07});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Tabs
+  function switchTab(ev,name){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));
+    ev.target.classList.add('active');
+    document.getElementById('tab-'+name).classList.add('active');
+  }
+
+  // Rotating poem
+  const poems=[
+    `I've prayed enough songs\nto believe there are no gods.\n\nSo nah noosey not tonight —\nwe have a life to live ablazing.`,
+    `I let my wounds cut too deep —\nnow only in my wings I believe.\n\nI've been friends with blades\nand craved a noose's touch\nbut this skin is too thick\nand the shoulders weigh too much.`,
+    `At 11:11, because that's when everything aligns\nand the universe listens\nto this taped-up heart of mine.`,
+    `Still a horned clown —\nbut with the universe vast,\nthese words I dare cast\nin lieu of hope unbound.`
+  ];
+  let pi=0;
+  const pEl=document.getElementById('rotPoem');
+  setInterval(()=>{
+    pEl.style.opacity='0';
+    setTimeout(()=>{pi=(pi+1)%poems.length;pEl.style.transition='opacity 1.2s';pEl.textContent=poems[pi];pEl.style.opacity='1';},900);
+  },8000);
+
+  // Nav highlight
+  const secs=document.querySelectorAll('section[id]');
+  const navAs=document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll',()=>{
+    let cur='';
+    secs.forEach(s=>{if(window.scrollY>=s.offsetTop-140)cur=s.id;});
+    navAs.forEach(a=>{a.style.color=a.getAttribute('href')==='#'+cur?'var(--gold)':'';});
+  });
+
+  // Form
+  function handleSubmit(e){
+    e.preventDefault();
+    const s=document.getElementById('fsuccess');
+    s.style.display='block';
+    e.target.reset();
+    setTimeout(()=>s.style.display='none',6000);
+  }
+</script>
+</body>
+</html>
